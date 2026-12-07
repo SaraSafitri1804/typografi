@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Lyric Studio — Kinetic Typography Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-badge">TS</span>
+        <div>
+          <h1>Code Lyric Studio</h1>
+          <p class="brand-sub">VS Code Kinetic Typography Generator</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="transport-group">
+          <button class="btn btn-primary" id="playPauseBtn" title="Play / Pause (Space)">
+            <span id="playIcon">▶</span> <span id="playLabel">Play</span>
+          </button>
+          <button class="btn btn-ghost" id="restartBtn" title="Restart (R)">⟲</button>
+          <span class="time-readout" id="timeReadout">00.00s / 37.00s</span>
+        </div>
+
+        <div class="aspect-group" title="Gaya Tampilan">
+          <button class="mode-btn" data-mode="vscode">Dark OLED</button>
+          <button class="mode-btn active" data-mode="cute">Cute Light</button>
+          <button class="mode-btn" data-mode="google">Google Lyrics</button>
+        </div>
+
+        <div class="aspect-group" title="Aspect Ratio">
+          <button class="aspect-btn active" data-aspect="9:16">9:16</button>
+          <button class="aspect-btn" data-aspect="16:9">16:9</button>
+          <button class="aspect-btn" data-aspect="1:1">1:1</button>
+        </div>
+
+        <button class="btn btn-ghost" id="stageOnlyBtn" title="Clean Stage / Fullscreen (F)">⛶ Clean Stage</button>
+        <button class="btn btn-download" id="downloadVideoBtn" title="Render & download video + audio langsung">⬇ Download Video</button>
+        <button class="btn btn-accent" id="recordBtn" title="Rekam layar tab ini">● Record Layar</button>
+        <button class="btn btn-ghost" id="toggleSidebarBtn" title="Sembunyikan/tampilkan panel (H)">Panel</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Stage Area -->
+      <section class="stage-area" id="stageArea">
+        <div class="stage-frame aspect-9-16" id="stageFrame">
+          <!-- 3D Camera Rig -->
+          <div class="camera-viewport" id="cameraViewport">
+            <div class="camera-rig" id="cameraRig">
+              <!-- Fake VS Code Window -->
+              <div class="ide-window" id="ideWindow">
+                <!-- macOS Title Bar (shown in Cute Light mode) -->
+                <div class="ide-macbar" id="ideMacbar" hidden>
+                  <div class="mac-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                  </div>
+                  <div class="mac-title" id="macTitle">Kok_Masih_Rindu.js</div>
+                  <div class="mac-spacer"></div>
+                </div>
+
+                <!-- Tab Bar -->
+                <div class="ide-tabs">
+                  <div class="ide-tab active">
+                    <span class="ts-badge" id="tabBadge1">TS</span>
+                    <span id="tabMainName">the_cure.ts</span>
+                    <span class="dirty-dot"></span>
+                  </div>
+                  <div class="ide-tab">
+                    <span class="ts-badge" id="tabBadge2">TS</span>
+                    <span id="tabSecondName">antidote.d.ts</span>
+                  </div>
+                </div>
+
+                <!-- Breadcrumb -->
+                <div class="ide-breadcrumb" id="breadcrumbText">
+                  src &rsaquo; the_cure.ts &rsaquo; <span class="bc-fn">fn</span> <span id="bcSymbol">the_cure</span>
+                </div>
+
+                <!-- Editor Shell (Activity bar + Editor body) -->
+                <div class="ide-shell">
+                  <div class="ide-activity" id="ideActivity" hidden>
+                    <span>❏</span>
+                    <span>⌕</span>
+                    <span>⎇</span>
+                    <span>▷</span>
+                    <span>⊞</span>
+                  </div>
+
+                  <!-- Editor Body -->
+                  <div class="ide-editor" id="ideEditor">
+                    <div class="code-lines" id="codeLines"></div>
+
+                    <!-- Active Line Mirror Reflection -->
+                    <div class="line-reflection" id="lineReflection" aria-hidden="true"></div>
+
+                    <!-- Glowing Caret -->
+                    <div class="glow-cursor" id="glowCursor"></div>
+                    <div class="caret-burst" id="caretBurst"></div>
+
+                    <!-- Floating Hover Tooltip (Cute Light mode) -->
+                    <div class="hover-tip" id="hoverTip" hidden>
+                      <div class="ht-top" id="hoverTipTop"></div>
+                      <div class="ht-sub" id="hoverTipSub"></div>
+                    </div>
+
+                    <!-- IntelliSense Autocomplete Popup -->
+                    <div class="ac-popup" id="acPopup" hidden>
+                      <ul class="ac-list" id="acList"></ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Terminal Panel -->
+                <div class="ide-terminal" id="ideTerminal">
+                  <div class="terminal-tabs">
+                    <span>PROBLEMS</span>
+                    <span>OUTPUT</span>
+                    <span class="active">TERMINAL</span>
+                    <span>PORTS</span>
+                  </div>
+                  <div class="terminal-body">
+                    <div class="term-line">
+                      <span class="term-prompt" id="termPrompt">~/the-cure (main) $</span>
+                      <span class="term-cmd" id="termCmd"></span>
+                    </div>
+                    <div class="term-out" id="termOut"></div>
+                    <div class="term-err" id="termErr"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Google Lyrics Card (Glass Pill Mode) -->
+              <div class="gl-card" id="glCard" hidden>
+                <div class="gl-header">
+                  <h2 class="gl-title" id="glTitle">The Cure</h2>
+                  <p class="gl-subtitle" id="glSubtitle">Song by Olivia Rodrigo</p>
+                  <div class="gl-chips">
+                    <span class="gl-chip">Overview</span>
+                    <span class="gl-chip active">Lyrics</span>
+                    <span class="gl-chip">Other Recordings</span>
+                    <span class="gl-chip gl-chip-faded">Lyrion</span>
+                  </div>
+                </div>
+                <div class="gl-lyrics-wrap" id="glLyricsWrap">
+                  <div class="gl-pill" id="glPill"></div>
+                  <div class="gl-lyrics" id="glLyrics"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Particle Canvas (Hearts, Petals & Confetti) -->
+          <canvas class="stage-particles" id="particleCanvas"></canvas>
+
+          <!-- Post-processing Overlays -->
+          <div class="stage-vignette"></div>
+          <div class="stage-scanline"></div>
+
+          <!-- Exit Clean Stage Hint -->
+          <button class="exit-clean-btn" id="exitCleanBtn">Exit Clean Stage (Esc / F)</button>
+        </div>
+
+        <!-- Scrubber Bar -->
+        <div class="scrubber-bar" id="scrubberBar">
+          <input type="range" id="timelineSlider" min="0" max="37" step="0.01" value="0" />
+        </div>
+      </section>
+
+      <!-- Studio Controls Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-tabs">
+          <button class="stab active" data-tab="script">Lirik & Cue</button>
+          <button class="stab" data-tab="style">Kamera & Efek</button>
+          <button class="stab" data-tab="audio">Audio & Sync</button>
+          <button class="stab" data-tab="export">Project</button>
+        </div>
+
+        <!-- Tab: Script & Cues -->
+        <div class="stab-panel active" id="panel-script">
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Preset Cepat</h3>
+            </div>
+            <div class="preset-row">
+              <select id="presetSelect">
+                <option value="ade_su_nikah">Ade Su Nikah — Cute Light (JS)</option>
+                <option value="ade_su_nikah_dark">Ade Su Nikah — Dark OLED (TS)</option>
+                <option value="ade_su_nikah_google">Ade Su Nikah — Google Lyrics</option>
+                <option value="kok_masih_rindu">Kok Masih Rindu — Cute Light (JS)</option>
+                <option value="the_cure">The Cure — Dark OLED (Olivia Rodrigo)</option>
+                <option value="the_cure_google">The Cure — Google Lyrics (Glass Pill)</option>
+                <option value="midnight_api">Midnight Async (TS Love Song)</option>
+                <option value="blank_starter">Template Kosong (Starter)</option>
+              </select>
+              <button class="btn btn-sm btn-primary" id="loadPresetBtn">Muat</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Auto-Ubah Lirik ke Kode TS</h3>
+            </div>
+            <textarea id="rawLyricsInput" rows="4" placeholder="Tempel lirik lagu biasa per baris di sini...&#10;Contoh:&#10;my head is full of poison&#10;and my heart is full of doubt"></textarea>
+            <div class="row-actions">
+              <input type="text" id="fnNameInput" value="my_song" placeholder="Nama fungsi (my_song)" />
+              <button class="btn btn-sm btn-accent" id="convertLyricsBtn">Convert → TS</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Daftar Baris / Cue</h3>
+              <button class="btn btn-sm btn-primary" id="addCueBtn">+ Baris</button>
+            </div>
+            <div class="cue-list" id="cueList"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Camera & Effects -->
+        <div class="stab-panel" id="panel-style">
+          <div class="panel-section">
+            <h3>Judul Kartu (Google Lyrics Mode)</h3>
+            <label class="field">
+              <span>Judul Lagu</span>
+              <input type="text" id="optGlTitle" value="The Cure" />
+            </label>
+            <label class="field">
+              <span>Subjudul / Artis</span>
+              <input type="text" id="optGlSubtitle" value="Song by Olivia Rodrigo" />
+            </label>
+          </div>
+
+          <div class="panel-section">
+            <h3>Header & Terminal (VS Code Mode)</h3>
+            <label class="field">
+              <span>Tab Utama</span>
+              <input type="text" id="optTabMain" value="the_cure.ts" />
+            </label>
+            <label class="field">
+              <span>Tab Kedua</span>
+              <input type="text" id="optTabSecond" value="antidote.d.ts" />
+            </label>
+            <label class="field">
+              <span>Breadcrumb Symbol</span>
+              <input type="text" id="optBcSymbol" value="the_cure" />
+            </label>
+            <label class="field">
+              <span>Terminal Command</span>
+              <input type="text" id="optTermCmd" value="npx tsc --noEmit the_cure.ts" />
+            </label>
+            <label class="field">
+              <span>Terminal Error Output</span>
+              <input type="text" id="optTermErr" value="error TS2345: Type 'love' is not assignable to type 'cure'." />
+            </label>
+            <label class="field">
+              <span>Waktu Zoom-Out Terminal (detik)</span>
+              <input type="number" id="optZoomOutAt" step="0.1" min="1" value="33.5" />
+            </label>
+          </div>
+
+          <div class="panel-section">
+            <h3>Kamera 3D & Efek Visual</h3>
+            <label class="slider-field">
+              <span>Zoom In Follow <b id="valZoom">2.20x</b></span>
+              <input type="range" id="optZoom" min="1.0" max="2.8" step="0.05" value="2.2" />
+            </label>
+            <label class="slider-field">
+              <span>3D Tilt Angle <b id="valTilt">14°</b></span>
+              <input type="range" id="optTilt" min="0" max="28" step="1" value="14" />
+            </label>
+            <label class="slider-field">
+              <span>Glow / Halation <b id="valGlow">1.2</b></span>
+              <input type="range" id="optGlow" min="0" max="2" step="0.05" value="1.15" />
+            </label>
+            <label class="slider-field">
+              <span>Refleksi Baris <b id="valRefl">0.44</b></span>
+              <input type="range" id="optRefl" min="0" max="0.8" step="0.02" value="0.44" />
+            </label>
+            <label class="slider-field">
+              <span>Vignette Gelap <b id="valVig">0.90</b></span>
+              <input type="range" id="optVig" min="0" max="1" step="0.05" value="0.9" />
+            </label>
+            <label class="slider-field">
+              <span>Ukuran Font <b id="valFont">16px</b></span>
+              <input type="range" id="optFont" min="11" max="24" step="1" value="16" />
+            </label>
+            <label class="field">
+              <span>Animasi Per Ketikan</span>
+              <select id="optKeyAnim">
+                <option value="glow-pop">Glow Pop (Kilau + Pop)</option>
+                <option value="slide-up">Slide Up (Naik Halus)</option>
+                <option value="impact">Type Impact (Bounce + Spark)</option>
+                <option value="none">Polos (Tanpa Animasi Huruf)</option>
+              </select>
+            </label>
+            <label class="check-field">
+              <input type="checkbox" id="optKeySound" checked />
+              <span>Suara ketikan mekanik halus (saat tanpa lagu)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab: Audio & Sync -->
+        <div class="stab-panel" id="panel-audio">
+          <div class="panel-section">
+            <h3>Upload Lagu / Audio</h3>
+            <p class="hint">Upload file MP3/WAV/M4A/MP4 untuk menyinkronkan efek dengan beat lagu Anda.</p>
+            <input type="file" id="audioUpload" accept="audio/*,video/mp4,video/webm" />
+            <div class="audio-status" id="audioStatus">Belum ada audio (menggunakan timer internal).</div>
+            <button class="btn btn-sm btn-ghost" id="clearAudioBtn" hidden>Hapus Audio</button>
+          </div>
+
+          <div class="panel-section">
+            <h3>Tap-to-Sync Timestamp</h3>
+            <p class="hint">Putar lagu lalu klik tombol di bawah (atau tekan <b>T</b>) tepat saat setiap baris lirik dimulai untuk mengisi timestamp otomatis.</p>
+            <div class="sync-box">
+              <div class="sync-next" id="syncNextLabel">Baris berikutnya: #1</div>
+              <button class="btn btn-accent" id="tapSyncBtn">⏱ Stamp Baris Sekarang (T)</button>
+              <button class="btn btn-sm btn-ghost" id="resetSyncPointerBtn">Reset ke Baris #1</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h3>Durasi Total Timeline</h3>
+            <label class="field">
+              <span>Durasi (detik)</span>
+              <input type="number" id="optTotalDuration" min="5" max="300" step="0.5" value="37" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab: Project JSON & Guide -->
+        <div class="stab-panel" id="panel-export">
+          <div class="panel-section">
+            <h3>Import / Export Project JSON</h3>
+            <p class="hint">Simpan script lirik & timing Anda ke JSON atau paste project teman.</p>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-primary" id="exportJsonBtn">Copy JSON</button>
+              <button class="btn btn-sm btn-ghost" id="downloadJsonBtn">Download .json</button>
+            </div>
+            <textarea id="jsonBox" rows="8" spellcheck="false"></textarea>
+            <button class="btn btn-sm btn-accent" id="importJsonBtn">Terapkan JSON</button>
+          </div>
+
+          <div class="panel-section">
+            <h3>Tips Rekam ke TikTok</h3>
+            <ul class="tips-list">
+              <li>Pilih rasio <b>9:16</b> di top bar.</li>
+              <li>Klik <b>Clean Stage</b> (atau tekan <code>F</code>) agar semua tombol hilang bersih.</li>
+              <li>Klik <b>● Record</b> untuk merekam tab langsung ke <code>.webm</code>, atau pakai OBS / Xbox Game Bar (<code>Win+G</code>) untuk MP4 60fps.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Video Export Modal -->
+  <div class="export-modal" id="exportModal" hidden>
+    <div class="export-dialog">
+      <div class="export-head">
+        <h3>Export Video</h3>
+        <span class="export-badge" id="exportFormatBadge">HD 60fps</span>
+      </div>
+      <div class="export-preview-wrap">
+        <canvas id="exportPreviewCanvas"></canvas>
+      </div>
+      <div class="export-progress-track">
+        <div class="export-progress-fill" id="exportProgressFill"></div>
+      </div>
+      <div class="export-meta">
+        <span id="exportStatusText">Menyiapkan renderer...</span>
+        <span id="exportTimeText">0.0s / 35.8s</span>
+      </div>
+      <div class="export-actions">
+        <button class="btn btn-ghost" id="cancelExportBtn">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio/the-cure-b64.js"></script>
+  <script src="audio/ade-su-nikah-b64.js"></script>
+  <script src="audio/kok-masih-rindu-b64.js"></script>
+  <script src="presets.js"></script>
+  <script src="exporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
